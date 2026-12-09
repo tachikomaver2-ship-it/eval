@@ -46,6 +46,9 @@ export function CreateTaskPage() {
             ))}
           </div>
           <div className="create-actions">
+            <Link to="/tasks" className="secondary-btn compact link-btn">
+              查看任务列表
+            </Link>
             <button type="button" className="secondary-btn compact">
               另存为模板
             </button>
