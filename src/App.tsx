@@ -15,7 +15,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route index element={<Navigate to="/tasks" replace />} />
+        <Route index element={<Navigate to="/tasks/new" replace />} />
         <Route path="tasks" element={<TasksPage />} />
         <Route path="tasks/new" element={<CreateTaskPage />} />
         <Route path="datasets" element={<DatasetsPage />} />
@@ -26,7 +26,7 @@ export default function App() {
         <Route path="config" element={<ConfigPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="online" element={<OnlinePage />} />
-        <Route path="*" element={<Navigate to="/tasks" replace />} />
+        <Route path="*" element={<Navigate to="/tasks/new" replace />} />
       </Route>
     </Routes>
   );

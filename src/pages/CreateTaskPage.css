@@ -42,6 +42,11 @@
 .create-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.create-actions .link-btn {
+  text-decoration: none;
 }
 
 .create-form {
