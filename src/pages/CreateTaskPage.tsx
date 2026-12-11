@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Info, ChevronDown, BookOpen, ExternalLink } from "lucide-react";
+import { useEvalStore } from "../context/evalStoreContext";
+import { datasets, targets } from "../data/mock";
 import "./CreateTaskPage.css";
 
 type EvalType = "数据评测" | "AI应用评测" | "模型评测" | "SKILL评测";
@@ -9,13 +11,20 @@ type Method = "preset" | "simulate";
 
 export function CreateTaskPage() {
   const navigate = useNavigate();
-  const [evalType, setEvalType] = useState<EvalType>("AI应用评测");
+  const [searchParams] = useSearchParams();
+  const { addTask, notify } = useEvalStore();
+
+  const initialType = (searchParams.get("type") as EvalType) || "AI应用评测";
+  const initialDataset = searchParams.get("dataset") || datasets[0].name;
+  const initialTarget = searchParams.get("target") || targets[0].name;
+
+  const [evalType, setEvalType] = useState<EvalType>(initialType);
   const [scale, setScale] = useState<Scale>("single");
   const [method, setMethod] = useState<Method>("preset");
   const [name, setName] = useState("");
   const [concurrency, setConcurrency] = useState(10);
-  const [dataset, setDataset] = useState("客服多轮对话集 v4");
-  const [target, setTarget] = useState("CustomerCare-Agent v2.3");
+  const [dataset, setDataset] = useState(initialDataset);
+  const [target, setTarget] = useState(initialTarget);
   const [openSteps, setOpenSteps] = useState({ 1: true, 2: true, 3: true, 4: true });
 
   const toggleStep = (step: 1 | 2 | 3 | 4) =>
@@ -24,6 +33,27 @@ export function CreateTaskPage() {
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+    addTask({
+      name: name.trim(),
+      type: evalType,
+      mode: scale === "single" ? "单次评测" : "批量评测",
+      method: method === "preset" ? "预设输入评测" : "用户模拟评测",
+      sourceKind: evalType === "模型评测" ? "Benchmark" : "Dataset",
+      targetCategory:
+        evalType === "模型评测"
+          ? "模型"
+          : evalType === "SKILL评测"
+            ? "SKILL"
+            : evalType === "数据评测"
+              ? "评测集"
+              : "Agent",
+      target,
+      dataset,
+      groupName: "自定义新建组",
+      status: "running",
+      creator: "奕辰",
+      concurrency,
+    });
     navigate("/tasks");
   };
 
@@ -49,10 +79,23 @@ export function CreateTaskPage() {
             <Link to="/tasks" className="secondary-btn compact link-btn">
               查看任务列表
             </Link>
-            <button type="button" className="secondary-btn compact">
+            <button
+              type="button"
+              className="secondary-btn compact"
+              onClick={() => notify("已将当前配置另存为任务模板")}
+            >
               另存为模板
             </button>
-            <button type="button" className="primary-btn compact">
+            <button
+              type="button"
+              className="primary-btn compact"
+              onClick={() => {
+                setName("客服多轮对话快速回归");
+                setDataset("客服多轮对话集 v4");
+                setTarget("CustomerCare-Agent");
+                notify("已加载标准回归模板");
+              }}
+            >
               使用模板
             </button>
           </div>
@@ -124,10 +167,15 @@ export function CreateTaskPage() {
                     </div>
                   </button>
                 </div>
-                <a className="http-link" href="#http">
+                <button
+                  type="button"
+                  className="http-link"
+                  style={{ background: "none", border: "none", padding: 0, color: "var(--color-accent)" }}
+                  onClick={() => notify("已复制 OpenAPI 创建任务 cURL 模板")}
+                >
                   <ExternalLink size={14} />
                   通过 HTTP 调用创建评测任务
-                </a>
+                </button>
               </div>
             )}
           </section>
@@ -181,10 +229,11 @@ export function CreateTaskPage() {
                     评测集 <em>*</em>
                   </span>
                   <select value={dataset} onChange={(e) => setDataset(e.target.value)}>
-                    <option>客服多轮对话集 v4</option>
-                    <option>企业知识库问答集</option>
-                    <option>退款目标场景包</option>
-                    <option>工具调用轨迹集</option>
+                    {datasets.map((ds) => (
+                      <option key={ds.id} value={ds.name}>
+                        {ds.name} ({ds.cases} 条)
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <label className="field">
@@ -209,10 +258,11 @@ export function CreateTaskPage() {
                       评测对象 <em>*</em>
                     </span>
                     <select value={target} onChange={(e) => setTarget(e.target.value)}>
-                      <option>CustomerCare-Agent v2.3</option>
-                      <option>Knowledge-Bot v1.8</option>
-                      <option>Refund-Agent v1.1</option>
-                      <option>gpt-4.1</option>
+                      {targets.map((tg) => (
+                        <option key={tg.id} value={tg.name}>
+                          {tg.name} ({tg.category} · {tg.version})
+                        </option>
+                      ))}
                     </select>
                   </label>
                   <label className="field">
@@ -221,9 +271,10 @@ export function CreateTaskPage() {
                     </span>
                     <select defaultValue="答案正确性 (LLM Judge)">
                       <option>答案正确性 (LLM Judge)</option>
-                      <option>有用性 / 礼貌度</option>
-                      <option>Exact Match</option>
-                      <option>JSON Schema 合规</option>
+                      <option>前端组件生成质量</option>
+                      <option>高德打车任务完成质量 (v1)</option>
+                      <option>数字答案精确校验 (Exact Match)</option>
+                      <option>JSON Schema 合规校验</option>
                     </select>
                   </label>
                 </div>
@@ -238,7 +289,7 @@ export function CreateTaskPage() {
 
           <div className="form-footer">
             <button type="submit" className="primary-btn">
-              确定
+              确定并启动评测
             </button>
             <Link to="/tasks" className="secondary-btn link-btn">
               取消
