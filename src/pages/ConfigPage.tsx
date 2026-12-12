@@ -1,12 +1,15 @@
 import { PageHeader } from "../components/PageHeader";
+import { useEvalStore } from "../context/evalStoreContext";
 import "./SharedPages.css";
 
 export function ConfigPage() {
+  const { notify } = useEvalStore();
+
   return (
     <div>
       <PageHeader
-        title="评测配置"
-        description="配置默认并发、超时、重试策略与裁判模型，应用于新建任务。"
+        title="全局评测配置"
+        description="配置默认并发、超时、重试策略与裁判模型，自动应用于新建评测任务。"
       />
       <div className="settings-panel">
         <label className="settings-row">
@@ -33,16 +36,21 @@ export function ConfigPage() {
         <label className="settings-row">
           <div>
             <strong>默认裁判模型</strong>
-            <p>用于 LLM 指标打分</p>
+            <p>用于 LLM 指标打分与归因</p>
           </div>
           <select defaultValue="gpt-4.1">
             <option>gpt-4.1</option>
+            <option>deepseek-v4.1-flash</option>
             <option>claude-sonnet</option>
             <option>qwen-max</option>
           </select>
         </label>
         <div className="settings-actions">
-          <button type="button" className="primary-btn">
+          <button
+            type="button"
+            className="primary-btn"
+            onClick={() => notify("已保存全局评测配置")}
+          >
             保存配置
           </button>
         </div>
