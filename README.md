@@ -2,6 +2,16 @@
 
 AI Agent 评测平台前端，设计语言参考 [SaaS Website UI Kit — Framer Website Kit](https://www.figma.com/design/blN34EJJLGjVwc2c7vonOy/SaaS-Website-UI-Kit-%E2%80%94-Framer-Website-Kit--Community-)。
 
+## 在线演示
+
+无需登录即可打开：
+
+- 首页：https://ellaycshen-agenteval.static.hf.space/
+- 评测任务：https://ellaycshen-agenteval.static.hf.space/tasks
+- 评测集：https://ellaycshen-agenteval.static.hf.space/datasets
+
+该演示托管在 Hugging Face Static Space，使用本地示例数据。
+
 ## 功能
 
 - 评测任务列表 / 新建评测任务（单次·批量，预设输入·用户模拟）
